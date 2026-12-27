@@ -13,9 +13,25 @@ model.load_state_dict(torch.load("mag7_resnet18.pth", map_location="cpu"))
 model.eval()
 
 
+class ExportModel(torch.nn.Module):
+    """Wraps the model so normalization and softmax are part of the exported Core ML model"""
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+        # same mean/std as transfer.py, shape (1, 3, 1, 1) applies one value to each color channel
+        self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+
+    def forward(self, x):
+        x = (x - self.mean) / self.std
+        return torch.softmax(self.model(x), dim=1) # raw scores -> probabilities
+
+
+export_model = ExportModel(model).eval()
+
 #tracing model with example data
 example_input = torch.rand(1, 3, 224, 224)
-traced_model = torch.jit.trace(model, example_input)
+traced_model = torch.jit.trace(export_model, example_input)
 
 
 # alphabetical order matches how ImageFolder sorted the mag7/ subfolders during training

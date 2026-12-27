@@ -43,6 +43,7 @@ struct ContentView: View {
 
 struct CameraView: View {
     @StateObject private var camera = CameraManager()
+    @StateObject private var stocks = StockStore()
 
     var body: some View {
         ZStack {
@@ -65,14 +66,26 @@ struct CameraView: View {
         }
         .safeAreaInset(edge: .top) {
             if let company = camera.detectedCompany {
-                Text(company)
-                    .font(.headline)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(.ultraThinMaterial, in: Capsule())
+                VStack {
+                    Text(company)
+                        .font(.headline)
+                    if let latest = stocks.prices[company]?.first {
+                        Text(latest.close, format: .currency(code: "USD"))
+                            .font(.title.bold())
+                        Text("Close on \(latest.date)")
+                            .font(.caption)
+                    }
+                }
+                .padding()
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
             }
         }
         .onAppear { camera.checkAuth() }
+        .onChange(of: camera.detectedCompany) { _, company in
+            if let company {
+                Task { await stocks.load(company) }
+            }
+        }
     }
 }
 

@@ -29,9 +29,22 @@
 		C338577F3075976F00D284CC /* stockreaderappUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = stockreaderappUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C3BF35AD30E1D559009E3BB8 /* Exceptions for "stockreaderapp" folder in "stockreaderapp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C33857673075976B00D284CC /* stockreaderapp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		C338576A3075976B00D284CC /* stockreaderapp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C3BF35AD30E1D559009E3BB8 /* Exceptions for "stockreaderapp" folder in "stockreaderapp" target */,
+			);
 			path = stockreaderapp;
 			sourceTree = "<group>";
 		};
@@ -382,7 +395,9 @@
 				DEVELOPMENT_TEAM = 85W4QH594U;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "";
+				INFOPLIST_FILE = stockreaderapp/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "StockReader uses the camera to recognize company logos.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "StockReader connects to your Mac to get stock prices.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -415,7 +430,9 @@
 				DEVELOPMENT_TEAM = 85W4QH594U;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "";
+				INFOPLIST_FILE = stockreaderapp/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "StockReader uses the camera to recognize company logos.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "StockReader connects to your Mac to get stock prices.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
