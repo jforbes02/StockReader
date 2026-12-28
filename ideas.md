@@ -367,3 +367,59 @@ https://zhonguncle.github.io/blogs/ef396bd58ea994c892978cc3f5eeaa2c.html
 Navigation View is deprecated apparently, need to use navigationstack
 
 Worked on a bit of the frontend, will figure out what is needed once i get my cable to connect to my phone in order to test the camera functionality
+
+
+# Day 10 - App Running On My Phone
+
+Finally got the cable, so today was about getting the app onto my phone and connecting everything together
+
+## Fixing the Core ML model
+Used Claude Code to go over the project and found 2 problems with how I exported the model
+- Normalization was missing, I trained with the ImageNet mean and std but the exported model never applied them
+- There was no softmax, so the `> 0.75` confidence check was looking at raw scores and not actual probabilities
+
+Both are now inside the exported model in `torch-to-core.py`, no retraining needed
+
+    Old export Acc: 0.8732
+    New export Acc: 0.9729
+    (on all 923 images, most of these were used in training so real life will be lower)
+
+## Getting it on the phone
+- Had to turn on Developer Mode on the iPhone
+- Xcode 26.1.1 didn't support my phone, had to update to 27.3
+- Had to add a camera usage description
+- Had to trust myself as a developer in Settings
+
+The camera works and it identifies logos!
+
+## Connecting the stock data
+- `StockStore.swift` calls my `/stock/{company}` endpoint and saves the results so it doesn't call the API every time
+- Closing price now shows under the company name
+- Added a 7-day graph using Swift Charts
+- The phone has to be on the same Wi-Fi as my Mac with the backend running, will need to host it somewhere eventually
+
+The card was very blinky since every single frame could turn it on or off. Claude Code added `DetectionSmoother.swift`, which lets the 
+last 20 frames vote on what to show
+
+## Problems I found
+- Microsoft gets detected a lot out of nothing
+  - The model has no "None" class so it always has to pick one of the 7 companies
+  - Random colored rectangles got called Microsoft every time
+  - Some of the Microsoft images are bad (laptops, buildings, Office logos)
+  - It also called a Nvidia sign on a building Microsoft, probably because a lot of my Microsoft images are signs on buildings
+- Logos have to be close to the camera, from further back it doesn't pick them up
+- Lowkey want it to be versatile so
+
+## For the MVP
+1. Take photos of things that aren't logos for a "None" class
+2. Clean up the Microsoft images and add building signs for the other companies
+3. Retrain and export again
+4. Maybe add a scan box so the model only looks at the middle of the camera
+
+After the MVP I want to add a detector. This goes back to the problem from Day 7, my model is a classifier so it can only say what the 
+whole picture is, not where the logo is. A detector would
+- Find logos from further away
+- Handle pictures with no logo better
+- Give me the location of the logo, which I need for the AR card
+
+Will need to draw boxes around the logos in my images to train it. Going to look at Create ML first, and maybe a small YOLO model in PyTorch

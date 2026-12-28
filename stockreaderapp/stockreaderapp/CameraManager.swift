@@ -43,6 +43,7 @@ class CameraManager: NSObject, ObservableObject, AVCaptureFileOutputRecordingDel
     
     // ML Comps
     private let classifier = try? ClassifyLogos()
+    private var smoother = DetectionSmoother()
     @Published var detectedCompany: String?
     @Published var detectedBoundingBox: CGRect?
     
@@ -181,8 +182,10 @@ class CameraManager: NSObject, ObservableObject, AVCaptureFileOutputRecordingDel
         
         
         DispatchQueue.main.async {
-            self.detectedCompany = result?.label
-            self.detectedBoundingBox = result?.boundingBox
+            // only update when something changed, so the screen isn't redrawn every frame
+            let company = self.smoother.add(result?.label)
+            if self.detectedCompany != company { self.detectedCompany = company }
+            if self.detectedBoundingBox != result?.boundingBox { self.detectedBoundingBox = result?.boundingBox }
         }
     }
 }

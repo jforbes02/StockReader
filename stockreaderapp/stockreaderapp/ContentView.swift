@@ -69,11 +69,12 @@ struct CameraView: View {
                 VStack {
                     Text(company)
                         .font(.headline)
-                    if let latest = stocks.prices[company]?.first {
+                    if let prices = stocks.prices[company], let latest = prices.first {
                         Text(latest.close, format: .currency(code: "USD"))
                             .font(.title.bold())
                         Text("Close on \(latest.date)")
                             .font(.caption)
+                        PriceChart(prices: prices)
                     }
                 }
                 .padding()
